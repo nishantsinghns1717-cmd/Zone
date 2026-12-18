@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 863" width="640" height="863">
+<defs>
+<linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#17181b"/><stop offset=".4" stop-color="#2d2f35"/><stop offset=".55" stop-color="#45484f"/><stop offset="1" stop-color="#121315"/></linearGradient>
+<linearGradient id="lid" x1="0" x2="1"><stop offset="0" stop-color="#c24f12"/><stop offset=".35" stop-color="#ff8a45"/><stop offset=".6" stop-color="#F26A21"/><stop offset="1" stop-color="#a8430f"/></linearGradient>
+</defs>
+<ellipse cx="320" cy="830" rx="240" ry="24" fill="#000" opacity=".4"/>
+<rect x="110" y="60" width="420" height="140" rx="26" fill="url(#lid)"/>
+<g stroke="#000" stroke-opacity=".18" stroke-width="6"><line x1="140" y1="70" x2="140" y2="190"/><line x1="162" y1="70" x2="162" y2="190"/><line x1="184" y1="70" x2="184" y2="190"/><line x1="206" y1="70" x2="206" y2="190"/><line x1="228" y1="70" x2="228" y2="190"/><line x1="250" y1="70" x2="250" y2="190"/><line x1="272" y1="70" x2="272" y2="190"/><line x1="294" y1="70" x2="294" y2="190"/><line x1="316" y1="70" x2="316" y2="190"/><line x1="338" y1="70" x2="338" y2="190"/><line x1="360" y1="70" x2="360" y2="190"/><line x1="382" y1="70" x2="382" y2="190"/><line x1="404" y1="70" x2="404" y2="190"/><line x1="426" y1="70" x2="426" y2="190"/><line x1="448" y1="70" x2="448" y2="190"/><line x1="470" y1="70" x2="470" y2="190"/><line x1="492" y1="70" x2="492" y2="190"/><line x1="514" y1="70" x2="514" y2="190"/></g>
+<rect x="80" y="190" width="480" height="630" rx="70" fill="url(#glass)"/>
+<rect x="120" y="350" width="400" height="330" rx="20" fill="#F2E9D8"/>
+<circle cx="320" cy="470" r="70.0" fill="#F26A21"/><circle cx="320" cy="470" r="47.6" fill="#F2E9D8"/><circle cx="320" cy="470" r="25.2" fill="#2E6BD8"/><circle cx="320" cy="470" r="8.4" fill="#F2E9D8"/>
+<text x="320" y="615" text-anchor="middle" font-family="Archivo, Arial Black, sans-serif" font-weight="900" font-size="70" letter-spacing="5" fill="#1B1C1F">ZONE</text>
+<text x="320" y="655" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="18" letter-spacing="4" fill="#333">3.5G · INDOOR FLOWER</text>
+<rect x="110" y="220" width="34" height="570" rx="17" fill="#fff" opacity=".12"/>
+</svg>
