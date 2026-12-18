@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZONE — Elevated Cannabis</title>
-<meta name="claude:search" content="Cinematic website for ZONE, a cannabis brand in gray, blue, orange and cream with a target-O logo. Opens with a 21+ age gate with a 0–100 loading count and a particle sphere, then a 3D hero where glossy rings form the logo's O, a pinned brand story, a grow chapter where a 3D cannabis plant grows from seed to harvest and turns into a DNA helix, a lab-testing grid, a product carousel and a footer. Scroll-driven, award-site style landing page.">
+<meta name="claude:search" content="Cinematic website for ZONE, a cannabis brand in gray, blue, orange and cream with a target-O logo. Opens with a 21+ age gate with a 0–100 loading count and a particle sphere, then a 3D hero where glossy rings form the logo's O, a pinned brand story, a grow chapter where a 3D cannabis plant grows from seed to harvest and turns into a DNA helix, a lab-testing grid, a product carousel filtered by Sativa, Indica and Hybrid, a strain library, an animated US states map and a footer. Scroll-driven, award-site style landing page.">
 
 <meta name="description" content="ZONE — elevated cannabis, cultivated in small batches. Adults 21+ only.">
 <meta name="theme-color" content="#1B1C1F">
@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/sections.css">
 </head>
 <body class="is-locked">
 
@@ -63,11 +64,48 @@
 <header class="nav" id="nav">
   <a href="#top" class="nav__logo" aria-label="ZONE home"><svg class="logo" viewBox="385 1255 2230 488" role="img" aria-label="ZONE"><use href="#zone-logo"/></svg></a>
   <nav class="nav__links" aria-label="Main">
-    <a href="#drop">Shop</a>
-    <a href="#drop">Strains</a>
-    <a href="#story">About</a>
-    <a href="#grow">Grow</a>
-    <a href="#lab">Lab</a>
+    <div class="mm">
+      <a href="#drop" class="mm__top">Products <i></i></a>
+      <div class="mm__panel">
+        <div class="mm__col">
+          <p class="mm__h">Shop by category</p>
+          <a href="#drop" data-cat="flower"><b>Flower</b><span>Jars &amp; prepack pouches</span></a>
+          <a href="#drop" data-cat="pre-roll"><b>Pre-rolls</b><span>Singles &amp; 5-packs</span></a>
+          <a href="#drop" data-cat="edible"><b>Edibles</b><span>Gummies, dosed 10mg</span></a>
+          <a href="#drop" data-cat="concentrate"><b>Concentrates</b><span>Live rosin</span></a>
+        </div>
+        <div class="mm__col">
+          <p class="mm__h">Shop by strain type</p>
+          <a href="#drop" data-type="sativa"><b><s class="dot t-sativa"></s>Sativa</b><span>Uplifting, daytime</span></a>
+          <a href="#drop" data-type="indica"><b><s class="dot t-indica"></s>Indica</b><span>Relaxing, evening</span></a>
+          <a href="#drop" data-type="hybrid"><b><s class="dot t-hybrid"></s>Hybrid</b><span>Balanced, anytime</span></a>
+        </div>
+        <a href="#drop" class="mm__feat"><img src="assets/jar.svg" alt="" width="640" height="863"><span>New this drop<b>Midnight Zkittlez</b></span></a>
+      </div>
+    </div>
+    <div class="mm">
+      <a href="#strains" class="mm__top">Strain Library <i></i></a>
+      <div class="mm__panel mm__panel--sm">
+        <div class="mm__col">
+          <p class="mm__h">Browse strains</p>
+          <a href="#strains" data-strain="sativa"><b><s class="dot t-sativa"></s>Sativa</b><span>Bright, energetic, creative</span></a>
+          <a href="#strains" data-strain="indica"><b><s class="dot t-indica"></s>Indica</b><span>Calm, heavy, sleepy</span></a>
+          <a href="#strains" data-strain="hybrid"><b><s class="dot t-hybrid"></s>Hybrid</b><span>A bit of both</span></a>
+          <a href="#strains" data-strain="all" class="mm__all">View the full library →</a>
+        </div>
+      </div>
+    </div>
+    <div class="mm">
+      <a href="#locations" class="mm__top">Store Locator <i></i></a>
+      <div class="mm__panel mm__panel--sm">
+        <div class="mm__col" id="mmStates">
+          <p class="mm__h">Available in</p>
+        </div>
+      </div>
+    </div>
+    <a href="#grow">Our Grow</a>
+    <a href="#story">About Us</a>
+    <a href="#footer">Contact</a>
   </nav>
   <div class="nav__icons">
     <button class="icon-btn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
@@ -199,23 +237,27 @@
   <!-- ===== Product drop ===== -->
   <section class="drop" id="drop">
     <div class="drop__head">
-      <div>
-        <p class="eyebrow">Winter drop · <span id="dropCount">08</span> items</p>
-        <h2 class="drop__title"><span>The new</span> <em>60fps</em> <span>menu</span></h2>
-      </div>
+      <h2 class="drop__title">Products</h2>
       <div class="terrain terrain--sm">
         <canvas class="terrain__cv" data-terrain></canvas>
         <div class="barcode"><i></i><i></i></div>
       </div>
     </div>
 
-    <div class="filters" role="tablist" aria-label="Category">
-      <button class="on" data-f="all">All</button>
+    <div class="filters filters--type" aria-label="Strain type">
+      <button class="on" data-t="all">All types</button>
+      <button data-t="sativa"><s class="dot t-sativa"></s>Sativa</button>
+      <button data-t="indica"><s class="dot t-indica"></s>Indica</button>
+      <button data-t="hybrid"><s class="dot t-hybrid"></s>Hybrid</button>
+    </div>
+    <div class="filters" aria-label="Category">
+      <button class="on" data-f="all">All products</button>
       <button data-f="flower">Flower</button>
       <button data-f="pre-roll">Pre-rolls</button>
       <button data-f="edible">Edibles</button>
       <button data-f="concentrate">Concentrates</button>
     </div>
+    <p class="cards__empty" id="cardsEmpty" hidden>No products match these filters yet.</p>
 
     <div class="cards" id="cards" tabindex="0" aria-label="Products"></div>
 
@@ -229,6 +271,29 @@
     <p class="sample-note">Sample products and prices for the design concept.</p>
   </section>
 
+  <!-- ===== Strain library ===== -->
+  <section class="lib" id="strains">
+    <div class="lib__head">
+      <h2 class="lib__title">Strain <em>Library</em></h2>
+      <p>Every ZONE strain is Sativa, Indica or Hybrid. Filter by type, terpene or taste to find your feeling.</p>
+    </div>
+    <div class="lib__filters">
+      <div class="lib__group" data-key="type">
+        <span class="lib__lbl">Strain type</span>
+        <button class="on" data-v="all">All</button>
+        <button data-v="sativa"><s class="dot t-sativa"></s>Sativa</button>
+        <button data-v="indica"><s class="dot t-indica"></s>Indica</button>
+        <button data-v="hybrid"><s class="dot t-hybrid"></s>Hybrid</button>
+      </div>
+      <label class="lib__sel"><span class="lib__lbl">Terpenes</span><select id="libTerp"><option value="all">All terpenes</option></select></label>
+      <label class="lib__sel"><span class="lib__lbl">Taste + aroma</span><select id="libTaste"><option value="all">All flavours</option></select></label>
+    </div>
+    <div class="lib__grid" id="libGrid"></div>
+    <p class="cards__empty" id="libEmpty" hidden>No strains match these filters yet.</p>
+    <div class="lib__more"><button class="btn btn--outline" id="libMore">Load more</button></div>
+    <p class="sample-note">Sample strain names, lineages and test results.</p>
+  </section>
+
   <div class="stripes" aria-hidden="true"></div>
 
   <!-- ===== Marquee ===== -->
@@ -238,11 +303,18 @@
     </div>
   </section>
 
-  <!-- ===== Stats ===== -->
-  <section class="stats">
-    <div class="stat"><b data-count="21">0</b><span>day slow cure on every batch</span></div>
-    <div class="stat"><b data-count="100">0</b><span>% indoor, hand-trimmed flower</span></div>
-    <div class="stat"><b data-count="6">0</b><span>lab panels on every harvest</span></div>
+  <!-- ===== Store locator: animated states map ===== -->
+  <section class="where" id="locations">
+    <div class="where__text">
+      <h2 class="where__title">Find ZONE <em>near you.</em></h2>
+      <p class="where__lead">Currently available in <span id="whereNames"></span>.</p>
+      <ul class="where__list" id="whereList"></ul>
+      <p class="sample-note">Sample states and store counts.</p>
+    </div>
+    <div class="where__stage">
+      <div class="where__map" id="usMap" aria-label="Map of the United States with ZONE states highlighted" role="img"></div>
+      <div class="where__tip" id="mapTip" hidden></div>
+    </div>
   </section>
 </main>
 
@@ -261,8 +333,8 @@
       <p class="news__ok" id="newsOk" hidden>You're on the list. See you in the Zone.</p>
     </div>
     <div class="footer__cols">
-      <div><h4>Shop</h4><a href="#drop">Flower</a><a href="#drop">Pre-rolls</a><a href="#drop">Vapes</a><a href="#drop">Edibles</a></div>
-      <div><h4>Zone</h4><a href="#story">About</a><a href="#immerse">Journal</a><a href="#footer">Locations</a><a href="#lab">Lab results</a></div>
+      <div><h4>Shop</h4><a href="#drop">Flower</a><a href="#drop">Pre-rolls</a><a href="#drop">Edibles</a><a href="#drop">Concentrates</a></div>
+      <div><h4>Zone</h4><a href="#story">About</a><a href="#strains">Strain Library</a><a href="#locations">Store Locator</a><a href="#lab">Lab results</a></div>
       <div><h4>Follow</h4><a href="#footer">Instagram</a><a href="#footer">TikTok</a><a href="#footer">X</a></div>
     </div>
   </div>
@@ -283,7 +355,9 @@
 
 <!-- Mobile menu -->
 <div class="menu" id="menu" hidden>
-  <a href="#drop">Shop</a><a href="#drop">Strains</a><a href="#story">About</a><a href="#grow">Grow</a><a href="#lab">Lab</a>
+  <a href="#drop">Products</a>
+  <div class="menu__sub"><a href="#drop" data-type="sativa">Sativa</a><a href="#drop" data-type="indica">Indica</a><a href="#drop" data-type="hybrid">Hybrid</a></div>
+  <a href="#strains">Strain Library</a><a href="#locations">Store Locator</a><a href="#grow">Our Grow</a><a href="#story">About Us</a><a href="#footer">Contact</a>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -294,6 +368,9 @@
 <script src="js/gate.js"></script>
 <script src="js/grow.js"></script>
 <script src="js/lab.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="js/main.js"></script>
+<script src="js/strains.js"></script>
+<script src="js/map.js"></script>
 </body>
 </html>
