@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 758" width="520" height="758">
+<defs>
+<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".18" stop-color="#fff" stop-opacity=".10"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<clipPath id="c"><path d="M60 40h400q20 0 22 20l18 640q2 30-28 30H48q-30 0-28-30L38 60q2-20 22-20z"/></clipPath>
+</defs>
+<ellipse cx="260" cy="738" rx="220" ry="16" fill="#000" opacity=".35"/>
+<g clip-path="url(#c)">
+<rect width="520" height="758" fill="#F26A21"/>
+<circle cx="260" cy="300" r="150.0" fill="#F2E9D8"/><circle cx="260" cy="300" r="102.0" fill="#2E6BD8"/><circle cx="260" cy="300" r="54.0" fill="#F2E9D8"/><circle cx="260" cy="300" r="18.0" fill="#2E6BD8"/>
+<rect y="40" width="520" height="70" fill="#000" opacity=".12"/>
+<rect x="40" y="96" width="440" height="6" fill="#000" opacity=".25"/>
+<rect width="520" height="758" fill="url(#sh)"/>
+</g>
+<circle cx="260" cy="72" r="11" fill="#000" opacity=".35"/>
+<text x="260" y="560" text-anchor="middle" font-family="Archivo, Arial Black, sans-serif" font-weight="900" font-size="96" letter-spacing="6" fill="#F2E9D8">ZONE</text>
+<text x="260" y="604" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="20" letter-spacing="4" fill="#F2E9D8" opacity=".85">INDICA</text>
+<text x="260" y="680" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" letter-spacing="3" fill="#F2E9D8" opacity=".7">3.5G · INDOOR FLOWER</text>
+</svg>
