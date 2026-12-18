@@ -1,24 +1,9 @@
 /* =========================================================
    ZONE — page interactions & scroll animation
    Smooth scroll (Lenis) + GSAP ScrollTrigger.
-   Edit PRODUCTS below to change the menu.
    ========================================================= */
 (function () {
   'use strict';
-
-  /* ---------- Products (sample data — replace with your real menu) ---------- */
-  // type: 'sativa' | 'indica' | 'hybrid'  ·  cat: 'flower' | 'pre-roll' | 'edible' | 'concentrate'
-  const PRODUCTS = [
-    { name: 'Midnight Zkittlez', cat: 'flower', size: '3.5g jar', type: 'indica', thc: '27.4%', cbd: '0.1%', effects: ['Relaxed', 'Sleepy', 'Happy'], desc: 'Grape candy nose with a heavy, calm finish.', price: 45, img: 'assets/jar.svg' },
-    { name: 'Chrome Haze', cat: 'flower', size: '3.5g pouch', type: 'sativa', thc: '24.1%', cbd: '', effects: ['Energetic', 'Creative', 'Focused'], desc: 'Bright citrus and pine for clear-headed days.', price: 42, img: 'assets/pouch-blue-target.svg' },
-    { name: 'Frost OG', cat: 'flower', size: '3.5g pouch', type: 'hybrid', thc: '26.0%', cbd: '0.2%', effects: ['Happy', 'Relaxed', 'Uplifted'], desc: 'Gassy OG crossed with sweet cake. Balanced and smooth.', price: 44, img: 'assets/pouch-gray-target.svg' },
-    { name: 'Orange Zone', cat: 'flower', size: '1/4 oz small buds', type: 'indica', thc: '25.3%', cbd: '', effects: ['Relaxed', 'Sleepy', 'Hungry'], desc: 'Small buds, same flavour and potency, easier to grind.', price: 78, img: 'assets/pouch-orange.svg' },
-    { name: 'Zone Stripes', cat: 'pre-roll', size: '5 × 0.5g', type: 'hybrid', thc: '23.2%', cbd: '', effects: ['Social', 'Happy', 'Creative'], desc: 'Five half-gram pre-rolls, made to share.', price: 38, img: 'assets/pouch-stripe.svg' },
-    { name: 'Blue Target', cat: 'pre-roll', size: '1g', type: 'sativa', thc: '22.0%', cbd: '', effects: ['Energetic', 'Inspired', 'Focused'], desc: 'A single gram pre-roll with a lemon-pine lift.', price: 14, img: 'assets/pouch-blue-target.svg' },
-    { name: 'Calm Rings', cat: 'edible', size: '10 × 10mg', type: 'indica', thc: '10mg', cbd: '10mg', effects: ['Calm', 'Sleepy', 'Relaxed'], desc: '1:1 THC:CBD berry gummies. Start low, go slow.', price: 25, img: 'assets/pouch-blue.svg' },
-    { name: 'Live Rosin', cat: 'concentrate', size: '1g', type: 'hybrid', thc: '78.0%', cbd: '', effects: ['Euphoric', 'Happy', 'Relaxed'], desc: 'Solventless, cold-cured rosin with loud terps.', price: 60, img: 'assets/pouch-stripe-blue.svg' },
-  ];
-  const TYPE_LABEL = { sativa: 'Sativa', indica: 'Indica', hybrid: 'Hybrid' };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -100,8 +85,10 @@
       .from('.story__big', { xPercent: 40, opacity: 0, duration: 1.2 }, 0)
       .from('.packs .p1', { y: 220, rotate: -30, opacity: 0, duration: .8 }, .2)
       .from('.packs .p2', { y: 300, rotate: 30, opacity: 0, duration: .8 }, .35)
+      .from('.packs .p3', { y: 340, rotate: 0, opacity: 0, duration: .8 }, .5)
       .to('.packs .p1', { y: -40, rotate: -4, duration: 1 }, 1.1)
       .to('.packs .p2', { y: -80, rotate: 12, duration: 1 }, 1.1)
+      .to('.packs .p3', { y: -60, rotate: 2, duration: 1 }, 1.1)
       .to('.story__big', { xPercent: -20, duration: 1 }, 1.1);
     const dots = $$('.dots i');
     ScrollTrigger.create({ trigger: '#story', start: 'top top', end: 'bottom bottom', onUpdate: s => {
@@ -121,7 +108,6 @@
 
     // lab + drop + stats reveals
     gsap.from('.lab__inner > *', { y: 50, opacity: 0, stagger: .1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#lab', start: 'top 60%' } });
-    gsap.from('.drop__title > *', { yPercent: 100, opacity: 0, stagger: .1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#drop', start: 'top 70%' } });
     gsap.from('.footer__title, .footer__top p, .news', { y: 40, opacity: 0, stagger: .1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#footer', start: 'top 75%' } });
     gsap.from('.footer__word', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.footer__word', start: 'top 95%' } });
   } else {
@@ -158,95 +144,6 @@
         ctx.lineWidth = 1; ctx.stroke();
       }
     })(0);
-  });
-
-  /* ---------- Product cards ---------- */
-  const cardsEl = $('#cards'), cartCount = $('#cartCount'), cartBtn = $('.cart');
-  let cart = 0;
-  try { cart = +(localStorage.getItem('zoneCart') || 0); } catch (e) {}
-  cartCount.textContent = cart;
-  const heart = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>';
-  const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-  cardsEl.innerHTML = PRODUCTS.map((p, i) => `
-    <article class="card" data-cat="${esc(p.cat)}" data-type="${esc(p.type)}" data-i="${i}">
-      <div class="card__img">
-        <span class="card__type t-${esc(p.type)}">${TYPE_LABEL[p.type]}</span>
-        <button class="card__fav" aria-label="Save ${esc(p.name)}" aria-pressed="false">${heart}</button>
-        <img src="${esc(p.img)}" alt="${esc(p.name)} pack" loading="lazy" width="520" height="758">
-      </div>
-      <div class="card__body">
-        <p class="card__cat">${esc(p.size)}</p>
-        <h3 class="card__name">${esc(p.name)}</h3>
-        <p class="card__desc">${esc(p.desc)}</p>
-        <p class="card__pot"><b class="c-${esc(p.type)}">${TYPE_LABEL[p.type]}</b> THC: ${esc(p.thc)}${p.cbd ? ' · CBD: ' + esc(p.cbd) : ''}</p>
-        <div class="card__meta">${p.effects.map(e => `<span>${esc(e)}</span>`).join('')}</div>
-        <div class="card__foot"><span class="card__price">$${p.price}</span><button class="card__add">Add to bag</button></div>
-      </div>
-    </article>`).join('');
-
-  cardsEl.addEventListener('click', e => {
-    const fav = e.target.closest('.card__fav');
-    if (fav) { const on = fav.classList.toggle('on'); fav.setAttribute('aria-pressed', String(on)); return; }
-    const add = e.target.closest('.card__add');
-    if (add) {
-      cart++; cartCount.textContent = cart;
-      try { localStorage.setItem('zoneCart', cart); } catch (err) {}
-      cartBtn.classList.remove('bump'); void cartBtn.offsetWidth; cartBtn.classList.add('bump');
-      add.textContent = 'Added ✓'; add.classList.add('done');
-      setTimeout(() => { add.textContent = 'Add to bag'; add.classList.remove('done'); }, 1400);
-    }
-  });
-
-  // filters: strain type × category
-  const filt = { t: 'all', f: 'all' };
-  const emptyEl = $('#cardsEmpty');
-  function applyFilters(animate) {
-    $$('.filters--type button').forEach(x => x.classList.toggle('on', x.dataset.t === filt.t));
-    $$('.filters:not(.filters--type) button').forEach(x => x.classList.toggle('on', x.dataset.f === filt.f));
-    let shown = 0;
-    $$('.card', cardsEl).forEach(c => {
-      const ok = (filt.t === 'all' || c.dataset.type === filt.t) && (filt.f === 'all' || c.dataset.cat === filt.f);
-      c.classList.toggle('is-hidden', !ok); if (ok) shown++;
-    });
-    emptyEl.hidden = shown > 0;
-    cardsEl.scrollTo({ left: 0, behavior: 'smooth' });
-    if (animate && hasGSAP) gsap.fromTo($$('.card:not(.is-hidden)', cardsEl), { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: .05, duration: .6, ease: 'power3.out' });
-    updateBar();
-  }
-  $$('.filters--type button').forEach(b => b.addEventListener('click', () => { filt.t = b.dataset.t; applyFilters(true); }));
-  $$('.filters:not(.filters--type) button').forEach(b => b.addEventListener('click', () => { filt.f = b.dataset.f; applyFilters(true); }));
-  // menu links that jump to the shop with a filter set
-  $$('.mm a[data-type], .mm a[data-cat], .menu a[data-type]').forEach(a => a.addEventListener('click', () => {
-    filt.t = a.dataset.type || 'all'; filt.f = a.dataset.cat || 'all'; applyFilters(false);
-  }));
-
-  // progress bar + arrows
-  const bar = $('#cardsBar');
-  function updateBar() {
-    const max = cardsEl.scrollWidth - cardsEl.clientWidth;
-    const vis = cardsEl.clientWidth / cardsEl.scrollWidth;
-    bar.style.width = Math.min(100, vis * 100) + '%';
-    bar.style.transform = `translateX(${max > 0 ? (cardsEl.scrollLeft / max) * (1 / vis - 1) * 100 : 0}%)`;
-  }
-  cardsEl.addEventListener('scroll', updateBar, { passive: true }); addEventListener('resize', updateBar); updateBar();
-  const step = () => (cardsEl.querySelector('.card:not(.is-hidden)')?.offsetWidth || 300) + 20;
-  $('#prev').addEventListener('click', () => cardsEl.scrollBy({ left: -step(), behavior: 'smooth' }));
-  $('#next').addEventListener('click', () => cardsEl.scrollBy({ left: step(), behavior: 'smooth' }));
-
-  // drag to scroll (mouse)
-  let drag = null;
-  cardsEl.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.target.closest('button')) return; drag = { x: e.clientX, s: cardsEl.scrollLeft, moved: false }; cardsEl.classList.add('is-drag'); });
-  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; cardsEl.scrollLeft = drag.s - dx; });
-  addEventListener('pointerup', () => { if (drag) { cardsEl.classList.remove('is-drag'); drag = null; } });
-
-  // 3D tilt
-  if (!mobile) $$('.card', cardsEl).forEach(c => {
-    c.addEventListener('pointermove', e => {
-      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      c.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 10}deg) translateY(-6px)`;
-      c.style.boxShadow = `${-x * 30}px ${30 - y * 10}px 60px -20px rgba(0,0,0,.7)`;
-    });
-    c.addEventListener('pointerleave', () => { c.style.transform = ''; c.style.boxShadow = ''; });
   });
 
   /* ---------- Magnetic buttons ---------- */
@@ -287,10 +184,10 @@
     inp.value = '';
     setTimeout(() => {
       const q = txt.toLowerCase();
-      const reply = /sleep|relax|calm/.test(q) ? 'For winding down, try Midnight Zkittlez or Orange Zone — both indica.'
-        : /focus|energy|day/.test(q) ? 'For daytime, Chrome Haze (sativa) is a favourite.'
-        : /edible|gummy/.test(q) ? 'Calm Rings gummies are 10mg each — start low, go slow.'
-        : 'Thanks! A budtender will reply shortly. Meanwhile, browse the drop below.';
+      const reply = /sleep|relax|calm|night|indica/.test(q) ? 'For winding down, try Cadillac Rainbows or Triangle Kush — both indica.'
+        : /focus|energy|day|sativa/.test(q) ? 'For daytime, Citral Glue or Soleil (sativa) are favourites.'
+        : /hybrid|balance/.test(q) ? 'For a bit of both, try Purple OG or Blockberry — both hybrid.'
+        : 'Thanks! A budtender will reply shortly. Meanwhile, browse our strains or find a store near you.';
       const b = document.createElement('p'); b.className = 'bubble'; b.textContent = reply; log.appendChild(b);
       log.scrollTop = log.scrollHeight;
     }, 700);
