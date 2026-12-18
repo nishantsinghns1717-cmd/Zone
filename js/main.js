@@ -7,16 +7,18 @@
   'use strict';
 
   /* ---------- Products (sample data — replace with your real menu) ---------- */
+  // type: 'sativa' | 'indica' | 'hybrid'  ·  cat: 'flower' | 'pre-roll' | 'edible' | 'concentrate'
   const PRODUCTS = [
-    { name: 'Midnight Zkittlez', cat: 'flower', label: 'Flower · 3.5g', type: 'indica', thc: '27%', terp: 'Myrcene', price: 45, img: 'assets/jar.svg' },
-    { name: 'Chrome Haze', cat: 'flower', label: 'Flower · 3.5g', type: 'sativa', thc: '24%', terp: 'Terpinolene', price: 42, img: 'assets/pouch-blue-target.svg' },
-    { name: 'Frost OG', cat: 'flower', label: 'Flower · 3.5g', type: 'hybrid', thc: '26%', terp: 'Limonene', price: 44, img: 'assets/pouch-gray-target.svg' },
-    { name: 'Orange Zone', cat: 'flower', label: 'Flower · 7g', type: 'indica', thc: '25%', terp: 'Caryophyllene', price: 78, img: 'assets/pouch-orange.svg' },
-    { name: 'Zone Stripes', cat: 'pre-roll', label: 'Pre-rolls · 5 × 0.5g', type: 'hybrid', thc: '23%', terp: 'Pinene', price: 38, img: 'assets/pouch-stripe.svg' },
-    { name: 'Calm Rings', cat: 'edible', label: 'Gummies · 10 × 10mg', type: 'cbd', thc: '1:1', terp: 'Berry', price: 25, img: 'assets/pouch-blue.svg' },
-    { name: 'Live Rosin', cat: 'concentrate', label: 'Concentrate · 1g', type: 'hybrid', thc: '78%', terp: 'Linalool', price: 60, img: 'assets/pouch-stripe-blue.svg' },
-    { name: 'Blue Target', cat: 'pre-roll', label: 'Pre-roll · 1g', type: 'sativa', thc: '22%', terp: 'Ocimene', price: 14, img: 'assets/pouch-blue-target.svg' },
+    { name: 'Midnight Zkittlez', cat: 'flower', size: '3.5g jar', type: 'indica', thc: '27.4%', cbd: '0.1%', effects: ['Relaxed', 'Sleepy', 'Happy'], desc: 'Grape candy nose with a heavy, calm finish.', price: 45, img: 'assets/jar.svg' },
+    { name: 'Chrome Haze', cat: 'flower', size: '3.5g pouch', type: 'sativa', thc: '24.1%', cbd: '', effects: ['Energetic', 'Creative', 'Focused'], desc: 'Bright citrus and pine for clear-headed days.', price: 42, img: 'assets/pouch-blue-target.svg' },
+    { name: 'Frost OG', cat: 'flower', size: '3.5g pouch', type: 'hybrid', thc: '26.0%', cbd: '0.2%', effects: ['Happy', 'Relaxed', 'Uplifted'], desc: 'Gassy OG crossed with sweet cake. Balanced and smooth.', price: 44, img: 'assets/pouch-gray-target.svg' },
+    { name: 'Orange Zone', cat: 'flower', size: '1/4 oz small buds', type: 'indica', thc: '25.3%', cbd: '', effects: ['Relaxed', 'Sleepy', 'Hungry'], desc: 'Small buds, same flavour and potency, easier to grind.', price: 78, img: 'assets/pouch-orange.svg' },
+    { name: 'Zone Stripes', cat: 'pre-roll', size: '5 × 0.5g', type: 'hybrid', thc: '23.2%', cbd: '', effects: ['Social', 'Happy', 'Creative'], desc: 'Five half-gram pre-rolls, made to share.', price: 38, img: 'assets/pouch-stripe.svg' },
+    { name: 'Blue Target', cat: 'pre-roll', size: '1g', type: 'sativa', thc: '22.0%', cbd: '', effects: ['Energetic', 'Inspired', 'Focused'], desc: 'A single gram pre-roll with a lemon-pine lift.', price: 14, img: 'assets/pouch-blue-target.svg' },
+    { name: 'Calm Rings', cat: 'edible', size: '10 × 10mg', type: 'indica', thc: '10mg', cbd: '10mg', effects: ['Calm', 'Sleepy', 'Relaxed'], desc: '1:1 THC:CBD berry gummies. Start low, go slow.', price: 25, img: 'assets/pouch-blue.svg' },
+    { name: 'Live Rosin', cat: 'concentrate', size: '1g', type: 'hybrid', thc: '78.0%', cbd: '', effects: ['Euphoric', 'Happy', 'Relaxed'], desc: 'Solventless, cold-cured rosin with loud terps.', price: 60, img: 'assets/pouch-stripe-blue.svg' },
   ];
+  const TYPE_LABEL = { sativa: 'Sativa', indica: 'Indica', hybrid: 'Hybrid' };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -51,7 +53,7 @@
     if (hasGSAP) {
       gsap.fromTo('.hero__logo .hw', { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.4, stagger: .07, ease: 'expo.out', delay: .2 });
       gsap.to('.reveal-up', { y: 0, opacity: 1, duration: 1.1, stagger: .08, ease: 'power3.out', delay: .7 });
-      gsap.from('.nav', { yPercent: -100, duration: 1, ease: 'expo.out', delay: .4 });
+      gsap.fromTo('.nav', { yPercent: -100 }, { yPercent: 0, duration: 1, ease: 'expo.out', delay: .4, clearProps: 'transform' });
       ScrollTrigger.refresh();
     } else $$('.reveal-up').forEach(e => { e.style.opacity = 1; e.style.transform = 'none'; });
   }
@@ -164,21 +166,23 @@
   try { cart = +(localStorage.getItem('zoneCart') || 0); } catch (e) {}
   cartCount.textContent = cart;
   const heart = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg>';
+  const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   cardsEl.innerHTML = PRODUCTS.map((p, i) => `
-    <article class="card" data-cat="${p.cat}" data-i="${i}">
+    <article class="card" data-cat="${esc(p.cat)}" data-type="${esc(p.type)}" data-i="${i}">
       <div class="card__img">
-        <span class="card__type t-${p.type}">${p.type === 'cbd' ? 'CBD' : p.type}</span>
-        <button class="card__fav" aria-label="Save ${p.name}" aria-pressed="false">${heart}</button>
-        <img src="${p.img}" alt="${p.name} pack" loading="lazy" width="520" height="758">
+        <span class="card__type t-${esc(p.type)}">${TYPE_LABEL[p.type]}</span>
+        <button class="card__fav" aria-label="Save ${esc(p.name)}" aria-pressed="false">${heart}</button>
+        <img src="${esc(p.img)}" alt="${esc(p.name)} pack" loading="lazy" width="520" height="758">
       </div>
       <div class="card__body">
-        <p class="card__cat">${p.label}</p>
-        <h3 class="card__name">${p.name}</h3>
-        <div class="card__meta"><span>THC ${p.thc}</span><span>${p.terp}</span></div>
+        <p class="card__cat">${esc(p.size)}</p>
+        <h3 class="card__name">${esc(p.name)}</h3>
+        <p class="card__desc">${esc(p.desc)}</p>
+        <p class="card__pot"><b class="c-${esc(p.type)}">${TYPE_LABEL[p.type]}</b> THC: ${esc(p.thc)}${p.cbd ? ' · CBD: ' + esc(p.cbd) : ''}</p>
+        <div class="card__meta">${p.effects.map(e => `<span>${esc(e)}</span>`).join('')}</div>
         <div class="card__foot"><span class="card__price">$${p.price}</span><button class="card__add">Add to bag</button></div>
       </div>
     </article>`).join('');
-  $('#dropCount').textContent = String(PRODUCTS.length).padStart(2, '0');
 
   cardsEl.addEventListener('click', e => {
     const fav = e.target.closest('.card__fav');
@@ -193,14 +197,27 @@
     }
   });
 
-  // filters
-  $$('.filters button').forEach(b => b.addEventListener('click', () => {
-    $$('.filters button').forEach(x => x.classList.toggle('on', x === b));
-    const f = b.dataset.f;
-    $$('.card', cardsEl).forEach(c => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.cat !== f));
+  // filters: strain type × category
+  const filt = { t: 'all', f: 'all' };
+  const emptyEl = $('#cardsEmpty');
+  function applyFilters(animate) {
+    $$('.filters--type button').forEach(x => x.classList.toggle('on', x.dataset.t === filt.t));
+    $$('.filters:not(.filters--type) button').forEach(x => x.classList.toggle('on', x.dataset.f === filt.f));
+    let shown = 0;
+    $$('.card', cardsEl).forEach(c => {
+      const ok = (filt.t === 'all' || c.dataset.type === filt.t) && (filt.f === 'all' || c.dataset.cat === filt.f);
+      c.classList.toggle('is-hidden', !ok); if (ok) shown++;
+    });
+    emptyEl.hidden = shown > 0;
     cardsEl.scrollTo({ left: 0, behavior: 'smooth' });
-    if (hasGSAP) gsap.fromTo($$('.card:not(.is-hidden)', cardsEl), { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: .05, duration: .6, ease: 'power3.out' });
+    if (animate && hasGSAP) gsap.fromTo($$('.card:not(.is-hidden)', cardsEl), { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: .05, duration: .6, ease: 'power3.out' });
     updateBar();
+  }
+  $$('.filters--type button').forEach(b => b.addEventListener('click', () => { filt.t = b.dataset.t; applyFilters(true); }));
+  $$('.filters:not(.filters--type) button').forEach(b => b.addEventListener('click', () => { filt.f = b.dataset.f; applyFilters(true); }));
+  // menu links that jump to the shop with a filter set
+  $$('.mm a[data-type], .mm a[data-cat], .menu a[data-type]').forEach(a => a.addEventListener('click', () => {
+    filt.t = a.dataset.type || 'all'; filt.f = a.dataset.cat || 'all'; applyFilters(false);
   }));
 
   // progress bar + arrows
