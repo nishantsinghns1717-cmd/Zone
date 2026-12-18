@@ -70,6 +70,17 @@
     #strains #libGrid .zone-slide[data-slot="far-right"] { --slot-x:calc(2 * var(--step)); --turn:-18deg; }
     #strains #libGrid .zone-slide[data-slot="prev"]:hover,
     #strains #libGrid .zone-slide[data-slot="next"]:hover { --light:1; border-color:#f2e9d875; }
+    /* Continuous constant-speed travel keeps the original coverflow. */
+    #strains #libGrid.zone-deck--auto .zone-slide {
+      --slot-x:calc(var(--step) * var(--flow-distance,0));
+      --slot-y:calc(12px * min(1,var(--flow-abs,0)));
+      --size:max(.62,calc(1 - .24 * var(--flow-abs,0)));
+      --turn:calc(-13deg * var(--flow-distance,0));
+      --light:max(.7,calc(1 - .17 * var(--flow-abs,0)));
+      opacity:clamp(0,calc(1 - .15 * var(--flow-abs,0) - .9 * max(0,var(--flow-abs,0) - 1)),1);
+      z-index:var(--flow-z,1); visibility:var(--flow-vis,hidden); pointer-events:none;
+      transition:none; border-color:#f2e9d83b; box-shadow:0 18px 44px #0006;
+    }
     #strains .zone-slide .strain__img { aspect-ratio:3/2; height:auto; width:100%; }
     #strains .zone-slide .strain__img img { width:100%; height:100%; object-fit:cover; display:block; }
     #strains .zone-slide .strain__body { min-height:91px; padding:13px 18px 17px; }
@@ -150,7 +161,7 @@
   const status = controls.querySelector('.zone-sr');
   let type = 'all', list = [], cards = [], current = 0;
   let playing = !reduced.matches, hovering = false, focused = false, onscreen = false;
-  let timer = 0, edgeTimer = 0, edge = 0, edgeUsed = false, drag = null, blockClick = false;
+  let edgeTimer = 0, edge = 0, edgeUsed = false, drag = null, blockClick = false;
   let pointerFrame = 0, mx = 0, my = 0, yaw = 0;
   const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   const card = (s, i) => `
@@ -160,16 +171,62 @@
     </article>`;
   const wrap = (i, n) => (i % n + n) % n;
   function clearEdge() { clearTimeout(edgeTimer); edgeTimer = 0; edge = 0; edgeUsed = false; }
+  // Move at a constant physical speed, not a series of timed stops.
+  // ~96 CSS px/s is the measured desktop reference; the narrower track uses 85 px/s.
+  let autoFrame = 0, autoLast = 0, autoPosition = 0, autoStep = 390, autoSpeed = 96;
+  function measureStep() {
+    const width = window.innerWidth;
+    autoStep = width <= 600 ? Math.max(1,(cards[0]?.offsetWidth || 240) * .87)
+      : width <= 900 ? Math.min(260,Math.max(165,width * .33))
+      : Math.min(390,Math.max(205,width * .28));
+    autoSpeed = width <= 640 ? 85 : 96;
+  }
+  function drawFlow() {
+    const n = list.length;
+    if (!n) return;
+    const nearest = wrap(Math.round(autoPosition),n);
+    if (nearest !== current) { current = nearest; update(false); }
+    cards.forEach((el,i) => {
+      const d = wrap(i - autoPosition + n / 2,n) - n / 2;
+      const a = Math.abs(d);
+      if (a >= 1.95) {
+        if (el.style.getPropertyValue('--flow-vis') !== 'hidden') el.style.setProperty('--flow-vis','hidden');
+        return;
+      }
+      el.style.setProperty('--flow-vis','visible');
+      el.style.setProperty('--flow-distance',d.toFixed(4));
+      el.style.setProperty('--flow-abs',a.toFixed(4));
+      el.style.setProperty('--flow-z',String(100-Math.round(a*40)));
+    });
+  }
+  function tickFlow(t) {
+    const dt = autoLast ? Math.min(100,t - autoLast) : 0;
+    autoLast = t;
+    autoPosition = wrap(autoPosition - autoSpeed * dt / (1000 * autoStep),list.length);
+    drawFlow();
+    autoFrame = requestAnimationFrame(tickFlow);
+  }
+  function startFlow() {
+    if (autoFrame || list.length < 2) return;
+    autoPosition = current; autoLast = 0;
+    measureStep(); drawFlow();
+    grid.classList.add('zone-deck--auto');
+    autoFrame = requestAnimationFrame(tickFlow);
+  }
+  function stopFlow(snap = true) {
+    if (!autoFrame && !grid.classList.contains('zone-deck--auto')) return;
+    cancelAnimationFrame(autoFrame); autoFrame = autoLast = 0;
+    grid.classList.remove('zone-deck--auto');
+    if (snap && list.length) { current = wrap(Math.round(autoPosition),list.length); update(false); }
+  }
   function syncMotion() {
-    clearInterval(timer);
     motion.textContent = playing ? 'Ⅱ' : '▶';
     motion.setAttribute('aria-label', playing ? 'Pause gallery motion' : 'Play gallery motion');
     motion.title = motion.getAttribute('aria-label');
     motion.setAttribute('aria-pressed', String(!playing));
     grid.classList.toggle('zone-motion-on', playing && onscreen && !document.hidden && !reduced.matches);
-    if (playing && !hovering && !focused && onscreen && !document.hidden && list.length > 1)
-      // Shift the visible cards physically left-to-right, in a seamless loop.
-      timer = setInterval(() => move(-1, false), 4000);
+    if (playing && !hovering && !focused && !drag && onscreen && !document.hidden && !reduced.matches && list.length > 1) startFlow();
+    else stopFlow();
   }
   function update(announce) {
     const n = list.length;
@@ -189,12 +246,14 @@
   }
   function select(i, manual) {
     if (!list.length) return;
+    stopFlow(false);
     current = wrap(i, list.length);
     update(manual);
     if (manual) syncMotion();
   }
   function move(dir, manual = true) { select(current + dir, manual); }
   function render() {
+    stopFlow(false);
     clearEdge();
     list = STRAINS.filter(s => type === 'all' || s.type === type);
     current = 0;
@@ -252,6 +311,7 @@
     if (e.button !== 0) return;
     drag = { id:e.pointerId, x:e.clientX, y:e.clientY };
     clearEdge();
+    syncMotion();
     grid.setPointerCapture(e.pointerId);
   });
   grid.addEventListener('pointerup', e => {
@@ -265,12 +325,14 @@
       const el = document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone-slide');
       if (el && el.dataset.slot !== 'active') { blockClick = true; select(Number(el.dataset.index),true); setTimeout(() => { blockClick = false; }, 100); }
     }
+    syncMotion();
   });
-  grid.addEventListener('pointercancel', () => { drag = null; clearEdge(); resetTilt(); });
-  grid.addEventListener('lostpointercapture', () => { drag = null; });
+  grid.addEventListener('pointercancel', () => { drag = null; clearEdge(); resetTilt(); syncMotion(); });
+  grid.addEventListener('lostpointercapture', () => { if (drag) { drag = null; syncMotion(); } });
   section.addEventListener('focusin', () => { focused = true; syncMotion(); });
   section.addEventListener('focusout', e => { if (!section.contains(e.relatedTarget)) { focused = false; syncMotion(); } });
   document.addEventListener('visibilitychange', syncMotion);
+  window.addEventListener('resize', measureStep, {passive:true});
   reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; resetTilt(); } syncMotion(); });
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(entries => { onscreen = entries[0].isIntersecting; syncMotion(); }, { threshold:.35 }).observe(grid);
