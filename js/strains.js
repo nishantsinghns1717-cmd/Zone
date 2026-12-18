@@ -172,14 +172,14 @@
   const wrap = (i, n) => (i % n + n) % n;
   function clearEdge() { clearTimeout(edgeTimer); edgeTimer = 0; edge = 0; edgeUsed = false; }
   // Move at a constant physical speed, not a series of timed stops.
-  // ~96 CSS px/s is the measured desktop reference; the narrower track uses 85 px/s.
-  let autoFrame = 0, autoLast = 0, autoPosition = 0, autoStep = 390, autoSpeed = 96;
+  // Right-to-left motion at 110 CSS px/s on desktop and 98 px/s on narrower screens.
+  let autoFrame = 0, autoLast = 0, autoPosition = 0, autoStep = 390, autoSpeed = 110;
   function measureStep() {
     const width = window.innerWidth;
     autoStep = width <= 600 ? Math.max(1,(cards[0]?.offsetWidth || 240) * .87)
       : width <= 900 ? Math.min(260,Math.max(165,width * .33))
       : Math.min(390,Math.max(205,width * .28));
-    autoSpeed = width <= 640 ? 85 : 96;
+    autoSpeed = width <= 640 ? 98 : 110;
   }
   function drawFlow() {
     const n = list.length;
@@ -202,7 +202,7 @@
   function tickFlow(t) {
     const dt = autoLast ? Math.min(100,t - autoLast) : 0;
     autoLast = t;
-    autoPosition = wrap(autoPosition - autoSpeed * dt / (1000 * autoStep),list.length);
+    autoPosition = wrap(autoPosition + autoSpeed * dt / (1000 * autoStep),list.length);
     drawFlow();
     autoFrame = requestAnimationFrame(tickFlow);
   }
