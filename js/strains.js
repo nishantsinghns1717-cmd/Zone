@@ -74,8 +74,8 @@
     #strains .zone-slide .strain__img img { width:100%; height:100%; object-fit:cover; display:block; }
     #strains .zone-slide .strain__body { min-height:91px; padding:13px 18px 17px; }
     #strains .zone-slide .strain__body h3 { font-size:clamp(17px, 2vw, 27px); line-height:1.12; }
-    @keyframes zone-breathe { from { translate:0 5px; } to { translate:0 -6px; } }
-    #strains .zone-deck.zone-motion-on .zone-slide { animation:zone-breathe 4.2s ease-in-out infinite alternate; animation-delay:calc(var(--i) * -.71s); }
+    @keyframes zone-breathe { 0% { translate:-8px 5px; } 50% { translate:0 -6px; } 100% { translate:8px 5px; } }
+    #strains .zone-deck.zone-motion-on .zone-slide { animation:zone-breathe 4.8s ease-in-out infinite alternate; animation-delay:calc(var(--i) * -.71s); }
     #strains .zone-deck--tracking .zone-slide { transition:transform .33s cubic-bezier(.2,.8,.25,1), opacity .55s ease, filter .6s ease, border-color .4s, box-shadow .4s, visibility .55s; }
     #strains .zone-controls {
       display:flex; align-items:center; justify-content:center; gap:clamp(7px,1.4vw,16px);
@@ -168,7 +168,8 @@
     motion.setAttribute('aria-pressed', String(!playing));
     grid.classList.toggle('zone-motion-on', playing && onscreen && !document.hidden && !reduced.matches);
     if (playing && !hovering && !focused && onscreen && !document.hidden && list.length > 1)
-      timer = setInterval(() => move(1, false), 5000);
+      // Shift the visible cards physically left-to-right, in a seamless loop.
+      timer = setInterval(() => move(-1, false), 4000);
   }
   function update(announce) {
     const n = list.length;
